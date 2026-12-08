@@ -10,3 +10,47 @@ function normalizeDomain(inp){
     d = d.replace(/\.$/,"") //remove traling dots 
     return d
 }
+
+/**
+ * extract Host name from URL
+ * 
+ */
+
+function getHost(url){
+    try{
+        const u = new URL(url) //turn string url to URL object 
+        if (u.protocol !== "http:" && u.protocol !== "https:") return null
+        return u.hostname.toLowerCase().replace(/^www\./,"") 
+    }catch{
+        return null
+    }
+}
+
+function hostMatches(host,domain){
+    return host === domain || host.endsWith("." + domain)
+}
+
+/**
+    Search host maches rules and get rule
+ 
+ */
+function hostMatches(url,rules){
+    const host = getHost(url)
+    if(!host) return null
+    for (const r of rules){
+        for (const d of r.domains){
+            const normalized_domain = normalizeDomain(d);
+            if (normalized_domain && hostMatches(host,normalized_domain)){
+                return r
+            }
+
+        }
+    }
+    return null
+
+}
+
+
+// -------TEST --------
+
+
