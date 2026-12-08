@@ -6,7 +6,7 @@
     "permissions":["tabs"],
     "background" :{
         "service_worker":"src/background.js",
-        "scripts":["src/background.js"] // for firefox
+        "scripts":["src/rules.js","src/background.js"] 
     },
     "action":{
         "default_popup":"src/popup/popup.html"

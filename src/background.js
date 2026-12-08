@@ -1,3 +1,5 @@
+if (typeof importScripts === "function") importScripts("rules.js") // improt function form rules.js
+
 const api = globalThis.browser ?? globalThis.chrome; //definded apis firefox and chrome browsers and self pick which browsers and make api
 
 
