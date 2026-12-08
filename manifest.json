@@ -1,0 +1,10 @@
+{
+    "manifest_version":3,
+    "name":"Groupify",
+    "version":"0.1.0",
+    "description": "Auto-sort tabs into colored groupes with domain rules",
+    "permissions":["tabs"],
+    "action":{
+        "default_popup":"src/popup/popup.html"
+    }
+}
