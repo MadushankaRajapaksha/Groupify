@@ -4,7 +4,12 @@
     "version":"0.1.0",
     "description": "Auto-sort tabs into colored groupes with domain rules",
     "permissions":["tabs"],
+    "background" :{
+        "service_worker":"src/background.js",
+        "scripts":["src/background.js"] // for firefox
+    },
     "action":{
         "default_popup":"src/popup/popup.html"
+
     }
 }
