@@ -3,7 +3,11 @@
     "name":"Groupify",
     "version":"0.1.0",
     "description": "Auto-sort tabs into colored groupes with domain rules",
-    "permissions":["tabs"],
+    "permissions": [
+        "tabs",
+        "tabGroups",
+        "storage"
+    ],
     "background" :{
         "service_worker":"src/background.js",
         "scripts":["src/rules.js","src/background.js"] 

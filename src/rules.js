@@ -50,7 +50,7 @@ function matchRule(url, rules) {
 
 // -------TEST --------
 
-function Test() {
+function test() {
   const rules = [
     {
       name: "google",
@@ -72,22 +72,28 @@ function Test() {
   const cases = [
     ["https://docs.google.com", "google"],
     ["https://www.google.com/search?v=test", "google"],
-    ["https://gemini.google.com", "goolge"],
+    ["https://gemini.google.com", "google"],
     [
       "https://hackatime.hackclub.com/my/projects/Groupify?interval=today",
-      "hacklub",
+      "hackclub",
     ],
-    ["https://carnival.hackclub.com/devlog-guide", "hacklub"],
+    ["https://carnival.hackclub.com/devlog-guide", "hackclub"],
     ["https://google.com.evil.io", null],
-    ["chrome://settings", null],
-    ["about:blank", null],
+    ["https://hackclub.com.attacker.net", null],
+    ["https://evil.google.com.attacker.io", null],
+    ["chrome://settings", null], // Invalid protocol
+    ["about:blank", null], // Invalid protocol
   ];
 
-  const results = cases.map((url, expected) => {
+  const results = cases.map(([url, expected]) => {
     const find = matchRule(url, rules)?.name ?? null;
     return { url, expected, find, pass: find === expected };
   });
 
-  console.table(results)
-  return results.every(r=>r.pass)
+  console.table(results);
+
+  const allPassed = results.every((r) => r.pass);
+  console.log("All tests passed:", allPassed);
+
+  return allPassed
 }
