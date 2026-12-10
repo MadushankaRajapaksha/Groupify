@@ -15,5 +15,9 @@
     "action":{
         "default_popup":"src/popup/popup.html"
 
+    },
+    "options_ui":{
+        "page": "src/options/option.html",
+        "open_in_tab":true
     }
 }

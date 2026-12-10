@@ -66,7 +66,7 @@ async function groupAll() {
     if (!buckets.has(key)) buckets.set(key, { windowId: tab.windowId, rule, ids: [] }); //if already diidnt have tab groupe  create new one
     buckets.get(key).ids.push(tab.id); //add tab ids to group data
 
-  }
+  } 
 
     //  proces each bucket/groupe data and make tab groupes
   let count =0

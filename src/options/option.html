@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+            <title>Groupify rules</title>
+        </meta>
+        <link rel="stylesheet" href="option.css">
+    </head>
+    <body style="font-family: system-ui;max-width: 640px;margin: 24px auto;padding: 0 12px;">
+        <h2>Rules</h2>
+        <form class="form">
+            <input 
+                type="text" 
+                class="domains"
+                placeholder="Domains, comma separated (girhub.com,gitlab.com)"
+                style="width: 100%;"
+            >
+            <br><br>
+            <input 
+                type="text"
+                class="groupName"
+                placeholder="Groupe Name"
+            >
+            <select class="color"></select>
+            <button type="submit" class="saveBtn">Add rule</button>
+            <button type="button" class="cancelBtn" hidden>Cancel</button>
+
+            <p class="error" style="color: red;"></p> 
+
+        </form>
+        <ul class="list"></ul>
+        <script src="../rules.js"></script>
+        <script src="option.js"></script>
+        
+    </body>
+</html>
