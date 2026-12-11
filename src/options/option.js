@@ -41,6 +41,19 @@ async function save(){
 
 }
 
+/** 
+ * move rule potions/piority
+ 
+ */
+async function move(i,dir){
+  const j  = i + dir
+  if ( j<0 || j >= rules.length) return //invald rule 
+  [rules[i], rules[j]] = [rules[j],rules[i]] 
+  await save()
+  render() //refesh ui
+
+}
+
 /**
  * render rule list in ui
  */
@@ -48,22 +61,28 @@ function render() {
   const list = $("list");
   list.innerHTML = ""; //clear list
 
-  // listin ui rules and ad each rule iteme edit and delete button
-  for (const r of rules) {
-    const li = document.createElement("li");
+  rules.forEach((r,i)=>{
+    const li = document.createElement("li")
     li.textContent = `${r.name} (${r.color} : ${r.domains.join(", ")})`;
 
-    const edit = document.createElement("button");
-    edit.textContent = "Edit";
-    edit.onclick = () => editRule(r);
+    //helper function create buttons 
+    const mk = (label,fn) =>{
+      const b = document.createElement("button")
+      b.textContent = label
+      b.onclick = fn
+      return b
+    }
 
-    const del = document.createElement("button");
-    del.textContent = "Delete";
-    del.onclick = () => deleteRule(r);
-    
-    li.append(edit, del);
-    list.append(li);
-  }
+    // list button following rule
+    li.append(
+      mk("up",()=>move(i,-1)),
+      mk("down",()=> move(i,1)),
+      mk("edit",()=> editRule(r)),
+      mk("delete",()=> deleteRule(r))
+    )
+
+    list.append(li)
+  })
 }
 
 /**
@@ -83,9 +102,9 @@ function editRule(r) {
 /**
  * Delete rule
  */
-async function deleteRule(r){
+function deleteRule(r){
     rules = rules.filter(x=> x.id !== r.id)
-    await save()
+    save()
     render()
 }
 
