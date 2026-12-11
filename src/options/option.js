@@ -93,7 +93,7 @@ function editRule(r) {
   editingRuleId = r.id;
   // fill form with editing rule data
   $("domains").value = r.domains.join(", ");
-  $("groupName").value = r.name;
+  $("groupName").value = r.name;s
   $("color").value = r.color;
   $("saveBtn").textContent = "Save Changes";
   $("cancelBtn").hidden = false;

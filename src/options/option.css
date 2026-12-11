@@ -1,16 +1,6 @@
-ul{
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    list-style: none;
-    margin: 0;
-    
+li button {
+    margin-left: 6px;
 }
-li{
-    display: flex;
-    flex-direction: column;
-    
-}
-button{
-    width: fit-content;
+li {
+    margin-bottom: 8px;
 }

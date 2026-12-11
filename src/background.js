@@ -98,5 +98,56 @@ async function ungroupAll(){
     return {message:`Ungrouped ${ids.length} tabs`}
 }
 
+// --- autogroupe 
+
+
+let chain = Promise.resolve()
+
+/**
+ * Auto Groupe tabs  with rule 
+ */
+async function autoGroupeTab(tab){
+  const { autoGroup = true, rules = [] } = await api.storage.local.get({
+    autoGroup: true,
+    rules: [],
+  });
+  if (!autoGroup || !tab.url) return  //when auto groupe off and
+
+  const rule = matchRule(tab.url,rules)
+  if(!rule) return //skip tab is not in rule 
+
+  const groups = await api.tabGroups.query({
+    windowId: tab.windowId,
+    title:rule.name
+  })
+
+   
+  if(groups.length){
+    if (tab.groupId !== groups[0].id){
+      await api.tabs.group({tabIds : [tab.id], groupId: groups[0].id})
+
+    }
+
+  }else{
+    const id = await api.tabs.group({
+      tabIds:[tab.id],
+      createProperties : {windowId: tab.windowId}
+    })
+
+    await api.tabGroups.update(id,{title: rule.name,color:rule.color})
+
+  }
+}
+
+
+/**
+ * Auto Groupe when user create new tab
+ */
+api.tabs.onUpdated.addListener((tabId,info,tab)=>{
+  if(info.url || info.status === "complete"){
+    chain = chain.then(() => autoGroupeTab(tab)).catch(console.error); //promise chain to sequential execution
+  }
+})
+
 
 
