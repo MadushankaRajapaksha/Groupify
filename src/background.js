@@ -58,7 +58,8 @@ async function groupAll() {
 
   for (const tab of tabs) {
     if (tab.pinned) continue; //skip pinned tabs
-    const rule = matchRule(tab.url, rules);
+    const active  = rules.filter(r => r.enabled !== false) //filter eneabled rules only
+    const rule = matchRule(tab.url, active);
     if (!rule) continue; //skip tab its not have in rules
 
     // store tab groupes, in map
@@ -111,34 +112,31 @@ async function autoGroupeTab(tab){
     autoGroup: true,
     rules: [],
   });
-  if (!autoGroup || !tab.url) return  //when auto groupe off and
+  if (!autoGroup || !tab.url) return; //when auto groupe off and
 
-  const rule = matchRule(tab.url,rules)
-  if(!rule) return //skip tab is not in rule 
+  const active = rules.filter((r) => r.enabled !== false); //filter eneabled rules only
+
+  const rule = matchRule(tab.url, active);
+  if (!rule) return; //skip tab is not in rule
 
   const groups = await api.tabGroups.query({
     windowId: tab.windowId,
-    title:rule.name
-  })
+    title: rule.name,
+  });
 
-   
-  if(groups.length){
-    if (tab.groupId !== groups[0].id){
-      await api.tabs.group({tabIds : [tab.id], groupId: groups[0].id})
-
+  if (groups.length) {
+    if (tab.groupId !== groups[0].id) {
+      await api.tabs.group({ tabIds: [tab.id], groupId: groups[0].id });
     }
-
-  }else{
+  } else {
     const id = await api.tabs.group({
-      tabIds:[tab.id],
-      createProperties : {windowId: tab.windowId}
-    })
+      tabIds: [tab.id],
+      createProperties: { windowId: tab.windowId },
+    });
 
-    await api.tabGroups.update(id,{title: rule.name,color:rule.color})
-
+    await api.tabGroups.update(id, { title: rule.name, color: rule.color });
   }
 }
-
 
 /**
  * Auto Groupe when user create new tab
