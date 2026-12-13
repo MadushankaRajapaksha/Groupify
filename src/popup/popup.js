@@ -23,3 +23,9 @@ async function send(type){
 document.querySelector('.group').addEventListener('click',()=> send("groupAll"))
 document.querySelector('.ungroup').addEventListener('click',()=> send("ungroupAll"))
 
+//option pange nvigate click
+document.querySelector(".openOptions").onclick = e =>{
+    e.preventDefault();
+    api.runtime.openOptionsPage()
+
+}

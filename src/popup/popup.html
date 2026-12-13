@@ -1,12 +1,50 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
-    <body style="width: 240px;font-family: system-ui;padding: 12px;">
-        <h3>Groupify</h3>
-        <button class="group">Group All Now</button>
-        <button class="ungroup">Ungroup all</button> <br><br>
-        <label> <input type="checkbox" class="autoGroup">Auto group new Tabs</label>
-
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <section class="header">
+      <div>
+        <img src="../../icon.svg" width="36px" alt="" />
+        <h1>Groupify</h1>
+      </div>
+      <a 
+      class="openOptions"
+      href="#"
+        ><svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#686a6d"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+          ></path>
+        </svg>
+      </a>
+    </section>
+    <section class="body">
+      <button class="group">Group All Now</button>
+      <button class="ungroup">Ungroup all</button>
+      <div>
+        <p>Auto-group new tabs</p>
+        <label class="switch">
+            <input type="checkbox" id="autoGroup" class="autoGroup" checked />
+            <span class="switch-slider"></span>
+        </label>
+      </div>
+    </section>
+    <footer class="footer">
         <p class="status"></p>
-        <script src="popup.js"></script>
-    </body>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
 </html>
