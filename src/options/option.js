@@ -11,6 +11,29 @@ const COLORS = [
   "cyan",
   "orange",
 ]; //crome groups colors
+const COLOR_HEX = {
+  grey: "#6b7280",
+  red: "#ef4444",
+  blue: "#3b82f6",
+  green: "#22c55e",
+  yellow: "#eab308",
+  pink: "#ec4899",
+  purple: "#a855f7",
+  cyan: "#06b6d4",
+  orange: "#f97316",
+};
+
+// UI colors selctor
+let selectedColor = "blue";
+
+const colorCircles = document.querySelectorAll(".circle");
+colorCircles.forEach((circle) => {
+  circle.addEventListener("click", () => {
+    colorCircles.forEach((c) => c.classList.remove("selected")); //remove alredy selcted effect
+    circle.classList.add("selected");
+    selectedColor = circle.dataset.color;
+  });
+});
 
 let rules = [];
 let editingRuleId = null;
@@ -22,7 +45,7 @@ let editingRuleId = null;
 const $ = (className) => document.querySelector(`.${className}`);
 
 //set color selector to options
-COLORS.forEach((c) => $("color").add(new Option(c, c)));
+// COLORS.forEach((c) => $("color").add(new Option(c, c)));
 
 /**
  * Load data from local storage
@@ -69,45 +92,94 @@ async function move(i, dir) {
   [rules[i], rules[j]] = [rules[j], rules[i]];
   await save();
   render(); //refesh ui
+  sendMsg("success", `Rule order updated.`);
 }
 
 //helper function create buttons
 const button = (label, fn) => {
   const b = document.createElement("button");
-  b.textContent = label;
+  b.innerHTML = `${label}`;
   b.onclick = fn;
   return b;
 };
+
+// icon helper
+const ICONS = {
+  up: `<path d="m18 15-6-6-6 6"/>`,
+  down: `<path d="m6 9 6 6 6-6"/>`,
+  edit: `<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>`,
+  trash: `<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>`,
+  check: `<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>`,
+  alert: `<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>`,
+};
+const svg = (icon, size = 16) => `
+  <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    ${ICONS[icon]}
+  </svg>`;
 
 /**
  * render rule list in ui
  */
 function render() {
   const list = $("list");
-  list.innerHTML = ""; //clear list
+  list.innerHTML = ""; // clear list
 
   rules.forEach((r, i) => {
     const li = document.createElement("li");
-    // li.textContent = `${r.name} (${r.color} : ${r.domains.join(", ")})`;
+    li.className = "rule-item" + (r.enabled === false ? " disabled" : "");
+
+    const left = document.createElement("div");
+    left.className = "rule-left";
+
+    // toggle switch
+    const label = document.createElement("label");
+    label.className = "toggle";
 
     const cb = document.createElement("input");
     cb.type = "checkbox";
     cb.checked = r.enabled !== false;
     cb.onchange = async () => {
       r.enabled = cb.checked;
+      li.classList.toggle("disabled", !cb.checked);
       await save();
+      sendMsg("success", `"${r.name}" ${cb.checked ? "enabled" : "disabled"}.`);
     };
 
-    li.append(cb, `${r.name} (${r.color} : ${r.domains.join(", ")})`);
+    const track = document.createElement("span");
+    track.className = "track";
+    label.append(cb, track);
 
-    // list button following rule
-    li.append(
-      button("up", () => move(i, -1)),
-      button("down", () => move(i, 1)),
-      button("edit", () => editRule(r)),
-      button("delete", () => deleteRule(r))
+    // color dot
+    const colorDot = document.createElement("div");
+    colorDot.className = "color-dot";
+    colorDot.style.background = COLOR_HEX[r.color] || "#94a3b8";
+
+    const info = document.createElement("div");
+    info.className = "rule-info";
+
+    const name = document.createElement("p");
+    name.className = "rule-name";
+    name.textContent = r.name;
+
+    const domains = document.createElement("p");
+    domains.className = "rule-domains";
+    domains.textContent = r.domains.join(", ");
+
+    info.append(name, domains);
+    left.append(label, colorDot, info);
+
+    const actions = document.createElement("div");
+    actions.className = "rule-actions";
+    actions.append(
+      button(svg("up"), () => move(i, -1)),
+      button(svg("down"), () => move(i, 1)),
+      button(svg("edit"), () => editRule(r)),
+      button(svg("trash"), () => deleteRule(r))
     );
 
+    li.append(left, actions);
     list.append(li);
   });
 }
@@ -121,8 +193,15 @@ function editRule(r) {
   // fill form with editing rule data
   $("domains").value = r.domains.join(", ");
   $("groupName").value = r.name;
-  $("color").value = r.color;
+
+  const match = document.querySelector(`.circle[data-color="${r.color}"]`);
+  if (match) {
+    match.classList.add("selected");
+    selectedColor = r.color;
+  }
+
   $("saveBtn").textContent = "Save Changes";
+
   $("cancelBtn").hidden = false;
 }
 
@@ -133,6 +212,7 @@ function deleteRule(r) {
   rules = rules.filter((x) => x.id !== r.id);
   save();
   render();
+  sendMsg("success", `Rule "${r.name}" deleted.`);
 }
 
 /**
@@ -145,6 +225,13 @@ function resetForm() {
   $("saveBtn").textContent = "Add rule";
   $("cancelBtn").hidden = true;
   $("error").textContent = "";
+
+  // colorreset
+  selectedColor = "blue";
+  colorCircles.forEach((c) => c.classList.remove("selected"));
+  document
+    .querySelector('.circle[data-color="blue"]')
+    ?.classList.add("selected");
 }
 
 // handle edit cancel
@@ -159,12 +246,12 @@ $("form").onsubmit = async (e) => {
     .map(normalizeDomain)
     .filter(Boolean);
   const name = $("groupName").value.trim();
-  const color = $("color").value;
+  const color = selectedColor;
 
-  if (!domains.length) return sendError("Add least one domain");
-  if (!name) return sendError("Group should have a name!");
+  if (!domains.length) return sendMsg("error","Add least one domain");
+  if (!name) return sendMsg("error", "Group should have a name!");
   if (!COLORS.includes(color))
-    return sendError("pick valid color from this list");
+    return sendMsg("error", "pick valid color from this list");
 
   // handle edit rule
   if (editingRuleId) {
@@ -178,6 +265,10 @@ $("form").onsubmit = async (e) => {
   await save();
   resetForm();
   render();
+  sendMsg(
+    "success",
+    `Rule "${name}" saved. Matching tabs will group automatically.`
+  );
 };
 /**
  *
@@ -198,13 +289,49 @@ async function addPresets(p) {
     });
   }
   await save();
-  // sendError()
   render();
+  sendMsg("success", `Preset "${p.name}" added.`);
 }
 
-PRESETS.forEach((p) =>
-  $("presets").append(button(`add ${p.label}`, () => addPresets(p)))
-); //map presets in UI
+PRESETS.forEach((p) => {
+  const btn = button("", () => addPresets(p));
+
+  btn.innerHTML = `
+  
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="16"
+     height="16"
+     viewBox="0 0 160 160"
+     fill="none">
+
+  <g stroke="#0f172a" stroke-width="8" stroke-linecap="butt">
+    <path d="M20 42 H140"/>
+    <path d="M20 80 H140"/>
+    <path d="M20 118 H140"/>
+  </g>
+
+  <g fill="#0f172a" stroke-width="8">
+    <circle cx="112" cy="42" r="21"/>
+    <circle cx="80" cy="80" r="21"/>
+    <circle cx="49" cy="118" r="21"/>
+  </g>
+
+  <g fill="#FFFFFF">
+    <circle cx="112" cy="42" r="7"/>
+    <circle cx="80" cy="80" r="7"/>
+    <circle cx="49" cy="118" r="7"/>
+  </g>
+
+</svg>
+<span>${p.label}</span>
+
+  
+  `;
+  // btn.setAttribute("aria-label", `${p.label}`);
+  // btn.title = `${p.label}`;
+
+  $("presets").append(btn);
+}); //map presets in UI
 
 // test url handle
 $("testUrl").oninput = () => {
@@ -227,6 +354,7 @@ $("exprtBtn").onclick = () => {
   a.download = "groupify-rules.json";
   a.click();
   URL.revokeObjectURL(url);
+  sendMsg("success", `Exported ${rules.length} rules.`);
 };
 
 /**
@@ -259,31 +387,45 @@ function validateImport(data) {
   });
 }
 /**
- * 
+ *
  *  import rules handler
  */
 
-$("importFile").onclick = async e =>{
-  try{
-    const file = e.target.files[0]
-    if(!file) return
-
-    const imported = validateImport(JSON.parse(await file.text()))
-    rules = imported
-    await save()
-    render()
-
-  }catch (err){
-    sendError(`Imported ${imported.length} rules.`);
-  }finally{
+$("importFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  // $("file-label").textContent = file.name;
+  try {
+    const imported = validateImport(JSON.parse(await file.text()));
+    rules = imported;
+    await save();
+    render();
+    sendMsg("success", "Rules imported successfully!");
+  } catch (err) {
+    sendMsg("error", `Import failed: ${err.message}`);
+  } finally {
     e.target.value = "";
-   
   }
-}
+};
 
-//ui error show helper
-function sendError(err) {
-  $("error").textContent = err;
+// //ui error show helper
+// function sendError(err) {
+//   $("error").textContent = err;
+// }
+
+function sendMsg(type = "success", Msg) {
+  const box = $("msgContainer");
+  const icon = $("icon");
+  const text = $("msg");
+
+  box.classList.remove("success", "error");
+  icon.innerHTML = svg(type === "error" ? "alert" : "check");
+  text.textContent = Msg;
+
+  box.classList.add(type);
+  box.hidden = false;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 load();

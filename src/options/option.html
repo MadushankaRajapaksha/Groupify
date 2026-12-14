@@ -6,43 +6,120 @@
         </meta>
         <link rel="stylesheet" href="option.css">
     </head>
-    <body style="font-family: system-ui;max-width: 640px;margin: 24px auto;padding: 0 12px;">
-        <h2>Groupify rules</h2>
+    <body>
+        <div class="header">
+            <img src="../../icon.svg" alt="" srcset="">
+            <div>
+                <h1>Groupify</h1>
+                <p>Automatically group your browser tabs by domain rules.</p>
+            </div>
 
-        <h3>Stater Presets</h3>
-        <div class="presets"></div>
+        </div>
+        <div class="msgContainer" hidden>
+            <span class="icon"></span>
+            <span class="msg"></span>
+        </div>
+        <section class="presetSec card">
+            <div class="title">
+                <h3>STATER PRESETS</h3>
+                <p>One-click rule templates to get started quickly.</p>
+            </div>
+            <div class="presets"></div>
 
-        <h3>Add or edit rules</h3>
-        <form class="form">
-            <input 
-                type="text" 
-                class="domains"
-                placeholder="Domains, comma separated (girhub.com,gitlab.com)"
-                style="width: 100%;"
-            >
-            <br><br>
-            <input 
-                type="text"
-                class="groupName"
-                placeholder="Groupe Name"
-            >
-            <select class="color"></select>
-            <button type="submit" class="saveBtn">Add rule</button>
-            <button type="button" class="cancelBtn" hidden>Cancel</button>
+        </section>
 
-            <p class="error" style="color: red;"></p> 
+        
+        <section class="addRule card ">
+            <h3>ADD OR EDIT RULES</h3>
+            <form class="form">
+                <div class="col">
+                    <div>
+                        <label for="groupName">Group name</label>
+                        <input 
+                        type="text"
+                        name="groupName"
+                        class="groupName"
+                        placeholder="Groupe Name"
+                    >
+                    </div>
+                    <div class="color-picker">
+                        <label for="">Group color</label>
+                        <div class="color-circles">
+                            <button type="button" class="circle grey"   data-color="grey"></button>
+                            <button type="button" class="circle red"    data-color="red"></button>
+                            <button type="button" class="circle blue selected" data-color="blue"></button>
+                            <button type="button" class="circle green"  data-color="green"></button>
+                            <button type="button" class="circle yellow" data-color="yellow"></button>
+                            <button type="button" class="circle pink"   data-color="pink"></button>
+                            <button type="button" class="circle purple" data-color="purple"></button>
+                            <button type="button" class="circle cyan"   data-color="cyan"></button>
+                            <button type="button" class="circle orange" data-color="orange"></button>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div>
+                    <label for="domains">Domains</label>
+                    <input 
+                    type="text" 
+                    class="domains"
+                    name="domains"
+                    placeholder="Domains, comma separated (github.com,gitlab.com)"
+                     
+                >
+                </div>
+                
+                
+                <div class="actions">
+                    <button type="button" class="cancelBtn">Cancel</button>
+                    <button type="submit" class="saveBtn">Save rule</button>
+                </div>
 
-        </form>
-        <h3>Rules</h3>
-        <ul class="list"></ul>
+                
 
-        <h3>Which rule maches?</h3>
-        <input type="text" class="testUrl"  placeholder="Paste a URL to test">
-        <p class="testResult"></p>
+            </form>
 
-        <h3>Backup</h3>
-        <button class="exprtBtn"> Export Rules</button>
-        <input type="file" class="importFile" accept=".json">
+        </section>
+
+        <section class="card rules">
+            <div class="title">
+                <h3>RULES</h3>
+                <p>Evaluated in order from top to bottom.</p>
+        
+            </div>
+            <ul class="list"></ul>
+
+        </section>
+        
+        
+
+        <section class="last">
+            <div class="card matches">
+                <div class="title">
+                <h3>WHICH RULE MACHES?</h3>
+
+
+                </div>
+                <input type="text" class="testUrl"  placeholder="Paste a URL to test">
+                <p class="testResult"></p>
+            </div>
+
+            <div class="card backup">
+                <div class="title">
+                    <h3>BACKUP</h3>
+                    <p>Export or restore rules as local JSON.</p>
+                </div>
+                <div>
+                    <button class="exprtBtn"> Export Rules</button>
+                    <label class="btn file-btn">
+                        <input type="file" class="importFile" accept=".json" hidden>
+                        <span class="file-label">Import Rules</span>
+                    </label>
+
+                </div>
+                
+            </div>
+        </section>
 
         <script src="../rules.js"></script>
         <script src="../presets.js"></script>
