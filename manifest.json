@@ -25,5 +25,12 @@
     "48": "icons/icon-48×48.png",
     "128": "icons/icon-128×128.png" 
 
+  },
+  "browser_specific_setting":{
+    "decko":{
+      "id": "groupify@000x",
+      "strict_min_version": "139.0"
+    }
   }
+
 }

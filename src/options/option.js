@@ -194,6 +194,7 @@ function editRule(r) {
   $("domains").value = r.domains.join(", ");
   $("groupName").value = r.name;
 
+  colorCircles.forEach((c) => c.classList.remove("selected"));
   const match = document.querySelector(`.circle[data-color="${r.color}"]`);
   if (match) {
     match.classList.add("selected");
@@ -224,7 +225,7 @@ function resetForm() {
   $("form").reset();
   $("saveBtn").textContent = "Add rule";
   $("cancelBtn").hidden = true;
-  $("error").textContent = "";
+  
 
   // colorreset
   selectedColor = "blue";
