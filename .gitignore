@@ -1,2 +1,4 @@
 devlogs_temp/
 **/devlogs_temp/** 
+web-ext-artifacts/
+web-ext-artifacts/**
