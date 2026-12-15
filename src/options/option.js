@@ -22,6 +22,17 @@ const COLOR_HEX = {
   cyan: "#06b6d4",
   orange: "#f97316",
 };
+// SVG string → DOM node (Firefox CSP safe)
+const toSVGNode = (svgString) => {
+  if (!svgString || !svgString.trim()) return null;
+
+  const doc = new DOMParser().parseFromString(svgString, "image/svg+xml");
+
+  // parse error check — "Document is empty" wage errors catch karanna
+  if (doc.querySelector("parsererror")) return null;
+
+  return doc.documentElement;
+};
 
 // UI colors selctor
 let selectedColor = "blue";
@@ -98,7 +109,9 @@ async function move(i, dir) {
 //helper function create buttons
 const button = (label, fn) => {
   const b = document.createElement("button");
-  b.innerHTML = `${label}`;
+  const node = toSVGNode(label);
+  if (node) b.appendChild(node);
+  // b.innerHTML = `${label}`;
   b.onclick = fn;
   return b;
 };
@@ -124,7 +137,8 @@ const svg = (icon, size = 16) => `
  */
 function render() {
   const list = $("list");
-  list.innerHTML = ""; // clear list
+  // list.innerHTML = ""; // clear list
+  list.replaceChildren();
 
   rules.forEach((r, i) => {
     const li = document.createElement("li");
@@ -293,46 +307,36 @@ async function addPresets(p) {
   render();
   sendMsg("success", `Preset "${p.name}" added.`);
 }
-
 PRESETS.forEach((p) => {
   const btn = button("", () => addPresets(p));
 
-  btn.innerHTML = `
-  
-<svg xmlns="http://www.w3.org/2000/svg"
-     width="16"
-     height="16"
-     viewBox="0 0 160 160"
-     fill="none">
+  btn.appendChild(
+    toSVGNode(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+         viewBox="0 0 160 160" fill="none">
+      <g stroke="#0f172a" stroke-width="8" stroke-linecap="butt">
+        <path d="M20 42 H140"/><path d="M20 80 H140"/><path d="M20 118 H140"/>
+      </g>
+      <g fill="#0f172a" stroke-width="8">
+        <circle cx="112" cy="42" r="21"/>
+        <circle cx="80" cy="80" r="21"/>
+        <circle cx="49" cy="118" r="21"/>
+      </g>
+      <g fill="#FFFFFF">
+        <circle cx="112" cy="42" r="7"/>
+        <circle cx="80" cy="80" r="7"/>
+        <circle cx="49" cy="118" r="7"/>
+      </g>
+    </svg>
+  `)
+  );
 
-  <g stroke="#0f172a" stroke-width="8" stroke-linecap="butt">
-    <path d="M20 42 H140"/>
-    <path d="M20 80 H140"/>
-    <path d="M20 118 H140"/>
-  </g>
-
-  <g fill="#0f172a" stroke-width="8">
-    <circle cx="112" cy="42" r="21"/>
-    <circle cx="80" cy="80" r="21"/>
-    <circle cx="49" cy="118" r="21"/>
-  </g>
-
-  <g fill="#FFFFFF">
-    <circle cx="112" cy="42" r="7"/>
-    <circle cx="80" cy="80" r="7"/>
-    <circle cx="49" cy="118" r="7"/>
-  </g>
-
-</svg>
-<span>${p.label}</span>
-
-  
-  `;
-  // btn.setAttribute("aria-label", `${p.label}`);
-  // btn.title = `${p.label}`;
+  const span = document.createElement("span");
+  span.textContent = p.label;  
+  btn.appendChild(span);
 
   $("presets").append(btn);
-}); //map presets in UI
+});
 
 // test url handle
 $("testUrl").oninput = () => {
@@ -420,13 +424,12 @@ function sendMsg(type = "success", Msg) {
   const text = $("msg");
 
   box.classList.remove("success", "error");
-  icon.innerHTML = svg(type === "error" ? "alert" : "check");
+  icon.replaceChildren(toSVGNode(svg(type === "error" ? "alert" : "check")));
   text.textContent = Msg;
-
   box.classList.add(type);
   box.hidden = false;
-
   window.scrollTo({ top: 0, behavior: "smooth" });
+
 }
 
 load();
