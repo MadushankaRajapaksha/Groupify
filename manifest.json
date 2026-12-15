@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Groupify",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Auto-sort tabs into colored groups with domain rules",
 
   "permissions": ["tabs", "tabGroups", "storage"],
